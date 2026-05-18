@@ -17,11 +17,16 @@
  */
 
 #include <stdint.h>
+#include "stm32f4xx.h"
+
+/* Enable FPU */
+#if (__FPU_PRESENT == 1) && (__FPU_USED == 1)
+  SCB->CPACR |= ((3UL << (10*2)) | (3UL << (11*2)));
+#endif
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
   #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
 #endif
-
 int main(void)
 {
     /* Loop forever */
