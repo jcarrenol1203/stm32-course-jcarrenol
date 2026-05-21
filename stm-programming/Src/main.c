@@ -19,16 +19,55 @@
 #include <stdint.h>
 #include "stm32f4xx.h"
 
-/* Enable FPU */
-#if (__FPU_PRESENT == 1) && (__FPU_USED == 1)
-  SCB->CPACR |= ((3UL << (10*2)) | (3UL << (11*2)));
-#endif
 
-#if !defined(__SOFT_FP__) && defined(__ARM_FP)
-  #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
-#endif
+void init_hardware(void);
+
+
 int main(void)
 {
-    /* Loop forever */
-	for(;;);
+
+	init_hardware();
+
+
+	/* Loop forever */
+	while(1){
+
+		GPIOA->ODR |= (0b1 << 0);
+
+		for(volatile uint32_t i = 0; i < 500000; i++);
+
+		GPIOA->ODR &= ~(0b1 << 0);
+
+		for(volatile uint32_t i = 0; i < 500000; i++);
+
+
+
+	}
+
+	return 0;
+}
+
+void init_hardware(void){
+
+	/* Enable FPU */
+	#if (__FPU_PRESENT == 1) && (__FPU_USED == 1)
+		SCB->CPACR |= ((3UL << (10*2)) | (3UL << (11*2)));
+	#endif
+
+	RCC->AHB1ENR |= (0b1<<0); //Enciende ela señal del reloj para GPIOA
+
+	GPIOA->MODER &= ~ (0b11 << 0); //Ponemos en 0 (por precaución) estos registros.
+	GPIOA->MODER |= (0b1 << 0); //Ponemos el MODER0 en [0,1]
+
+	GPIOA->OTYPER &= ~ (0b1 << 0); //Output push/pull
+
+	GPIOA->OSPEEDR &= ~(0b11 << (0)); // Limpia los bits 0 y 1
+	GPIOA->OSPEEDR |= (0b1 << 1); //Fast Speed
+
+	GPIOA->PUPDR &= ~ (0b11 << 0); //No PUPDR
+
+	GPIOA->ODR |= (0b1 << 0); //Salida en Alto
+
+
+
 }
