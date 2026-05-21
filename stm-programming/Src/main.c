@@ -32,11 +32,11 @@ int main(void)
 	/* Loop forever */
 	while(1){
 
-		GPIOA->ODR |= (0b1 << 0);
+		GPIOA->ODR |= (0b1 << 5);
 
 		for(volatile uint32_t i = 0; i < 500000; i++);
 
-		GPIOA->ODR &= ~(0b1 << 0);
+		GPIOA->ODR &= ~(0b1 << 5);
 
 		for(volatile uint32_t i = 0; i < 500000; i++);
 
@@ -56,17 +56,18 @@ void init_hardware(void){
 
 	RCC->AHB1ENR |= (0b1<<0); //Enciende ela señal del reloj para GPIOA
 
-	GPIOA->MODER &= ~ (0b11 << 0); //Ponemos en 0 (por precaución) estos registros.
-	GPIOA->MODER |= (0b1 << 0); //Ponemos el MODER0 en [0,1]
 
-	GPIOA->OTYPER &= ~ (0b1 << 0); //Output push/pull
+	GPIOA->MODER &= ~ (0b11 << 10); //Ponemos en 0 (por precaución) estos registros.
+	GPIOA->MODER |= (0b1 << 10); //Ponemos el MODER0 en [0,1]
 
-	GPIOA->OSPEEDR &= ~(0b11 << (0)); // Limpia los bits 0 y 1
-	GPIOA->OSPEEDR |= (0b1 << 1); //Fast Speed
+	GPIOA->OTYPER &= ~ (0b1 << 5); //Output push/pull
 
-	GPIOA->PUPDR &= ~ (0b11 << 0); //No PUPDR
+	GPIOA->OSPEEDR &= ~(0b11 << 10); // Limpia los bits 0 y 1
+	GPIOA->OSPEEDR |= (0b1 << 11); //Fast Speed
 
-	GPIOA->ODR |= (0b1 << 0); //Salida en Alto
+	GPIOA->PUPDR &= ~ (0b11 << 10); //No PUPDR
+
+	GPIOA->ODR |= (0b1 << 5); //Salida en Alto
 
 
 
